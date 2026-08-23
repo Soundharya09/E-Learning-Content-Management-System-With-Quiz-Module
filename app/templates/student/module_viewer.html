@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{{ url_for('student.course_view', course_id=module.course_id) }}" class="text-gray-500 hover:text-primary transition-colors font-medium">
+            &larr; Back to Course
+        </a>
+        {% if is_completed %}
+        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold flex items-center">
+            <i class="fas fa-check-circle mr-2"></i> Completed
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ module.title }}</h1>
+        </div>
+        
+        <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-[500px] flex items-center justify-center">
+            {% if module.content_path %}
+                {% if module.content_type == 'video' %}
+                    <video class="w-full rounded shadow" controls>
+                        <source src="{{ url_for('public.serve_upload', filename=module.content_path) }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                {% elif module.content_type == 'pdf' %}
+                    <iframe src="{{ url_for('public.serve_upload', filename=module.content_path) }}" class="w-full h-[600px] border-0 rounded shadow"></iframe>
+                {% else %}
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded shadow text-center w-full max-w-2xl">
+                        <i class="fas fa-file-alt fa-4x text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Document Content</h3>
+                        <a href="{{ url_for('public.serve_upload', filename=module.content_path) }}" target="_blank" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-indigo-700">
+                            <i class="fas fa-external-link-alt mr-2"></i> Open Document
+                        </a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3 text-yellow-400"></i>
+                    <p>No content file uploaded for this module.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <div>
+                {% if module.quiz %}
+                <a href="{{ url_for('quiz.take_quiz', module_id=module.id) }}" class="inline-flex items-center px-4 py-2 border border-indigo-300 text-sm font-medium rounded-md text-primary bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                    <i class="fas fa-tasks mr-2"></i> Take Quiz
+                </a>
+                {% endif %}
+            </div>
+            
+            {% if not is_completed %}
+            <form action="{{ url_for('student.mark_complete', module_id=module.id) }}" method="POST">
+                <button type="submit" class="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition-colors">
+                    Mark as Complete <i class="fas fa-check ml-2"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

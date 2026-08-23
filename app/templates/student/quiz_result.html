@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Quiz Results - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{{ url_for('student.module_viewer', module_id=quiz.module_id) }}" class="text-gray-500 hover:text-primary transition-colors font-medium">
+            &larr; Back to Module
+        </a>
+    </div>
+
+    <!-- Score Card -->
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden text-center mb-8">
+        <div class="px-6 py-8 {% if result.score >= (result.total_marks * 0.5) %}bg-green-50 dark:bg-green-900{% else %}bg-red-50 dark:bg-red-900{% endif %}">
+            <h2 class="text-lg font-semibold {% if result.score >= (result.total_marks * 0.5) %}text-green-800 dark:text-green-100{% else %}text-red-800 dark:text-red-100{% endif %} mb-2">Your Score</h2>
+            <div class="text-6xl font-extrabold {% if result.score >= (result.total_marks * 0.5) %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                {{ result.score }} <span class="text-3xl text-gray-400">/ {{ result.total_marks }}</span>
+            </div>
+            <p class="mt-4 font-medium text-gray-700 dark:text-gray-300">
+                {% if result.score >= (result.total_marks * 0.8) %}
+                    Excellent work!
+                {% elif result.score >= (result.total_marks * 0.5) %}
+                    Good job, you passed!
+                {% else %}
+                    Keep studying and try again!
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Breakdown -->
+    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Detailed Results</h3>
+    <div class="space-y-6">
+        {% for b in result.breakdown %}
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border-l-4 {% if b.is_correct %}border-green-500{% else %}border-red-500{% endif %}">
+            <div class="flex justify-between items-start mb-4">
+                <h4 class="text-lg font-medium text-gray-900 dark:text-white"><span class="text-gray-400 mr-2">Q:</span>{{ b.question_text }}</h4>
+                <div class="text-sm font-bold {% if b.is_correct %}text-green-600{% else %}text-red-600{% endif %}">
+                    {{ b.marks_awarded }} / {{ b.marks_possible }}
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 text-sm">
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded">
+                    <span class="block text-gray-500 dark:text-gray-400 mb-1">Your Answer:</span>
+                    <span class="font-semibold {% if b.is_correct %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                        {% if b.selected %}{{ b.selected }}{% else %}Not Answered{% endif %}
+                    </span>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded">
+                    <span class="block text-gray-500 dark:text-gray-400 mb-1">Correct Answer:</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ b.correct }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="mt-8 text-center">
+        <a href="{{ url_for('quiz.take_quiz', module_id=quiz.module_id) }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary hover:bg-indigo-700">
+            <i class="fas fa-redo mr-2"></i> Retake Quiz
+        </a>
+    </div>
+</div>
+{% endblock %}

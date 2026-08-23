@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Contact Us - EduLMS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+            <div class="bg-primary p-10 text-white flex flex-col justify-center">
+                <h2 class="text-3xl font-extrabold mb-4">Get in touch</h2>
+                <p class="text-indigo-100 mb-8">We'd love to hear from you. Please fill out the form and we'll get back to you as soon as possible.</p>
+                <div class="space-y-4 text-indigo-100">
+                    <p class="flex items-center"><i class="fas fa-map-marker-alt w-6"></i> 123 Education Lane, Learning City, ED 4059</p>
+                    <p class="flex items-center"><i class="fas fa-phone w-6"></i> +1 (555) 123-4567</p>
+                    <p class="flex items-center"><i class="fas fa-envelope w-6"></i> support@edulms.com</p>
+                </div>
+            </div>
+            <div class="p-10">
+                <form id="contactForm" method="POST" action="{{ url_for('public.contact') }}" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    <div id="formAlert" class="hidden rounded-md p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0" id="formAlertIcon"></div>
+                            <div class="ml-3"><p class="text-sm font-medium" id="formAlertMessage"></p></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
+                        {{ form.name(class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white") }}
+                        <p class="text-red-500 text-xs mt-1 hidden" id="err-name"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+                        {{ form.email(class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white") }}
+                        <p class="text-red-500 text-xs mt-1 hidden" id="err-email"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Subject</label>
+                        {{ form.subject(class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white") }}
+                        <p class="text-red-500 text-xs mt-1 hidden" id="err-subject"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Message</label>
+                        {{ form.message(class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white", rows="4") }}
+                        <p class="text-red-500 text-xs mt-1 hidden" id="err-message"></p>
+                    </div>
+                    <div>
+                        <button type="submit" id="submitBtn" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors">
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const form = this;
+    const btn = document.getElementById('submitBtn');
+    const alertBox = document.getElementById('formAlert');
+    const alertMsg = document.getElementById('formAlertMessage');
+    const alertIcon = document.getElementById('formAlertIcon');
+    
+    // Reset errors
+    document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+    alertBox.classList.add('hidden');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
+    btn.disabled = true;
+
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json().then(data => ({ status: response.status, body: data })))
+    .then(({status, body}) => {
+        btn.innerHTML = 'Send Message';
+        btn.disabled = false;
+        
+        if (status === 200) {
+            form.reset();
+            alertBox.className = 'rounded-md p-4 mb-4 bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-100';
+            alertIcon.innerHTML = '<i class="fas fa-check-circle text-green-400"></i>';
+            alertMsg.innerText = body.message;
+            alertBox.classList.remove('hidden');
+            
+            // Toast notification as fallback
+            Toastify({
+                text: "Message sent successfully!",
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                style: { background: "linear-gradient(to right, #00b09b, #96c93d)" }
+            }).showToast();
+        } else if (status === 400) {
+            alertBox.className = 'rounded-md p-4 mb-4 bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-100';
+            alertIcon.innerHTML = '<i class="fas fa-exclamation-circle text-red-400"></i>';
+            alertMsg.innerText = 'Please correct the errors below.';
+            alertBox.classList.remove('hidden');
+            
+            for (const [field, errors] of Object.entries(body.errors)) {
+                const errEl = document.getElementById(`err-${field}`);
+                if (errEl) {
+                    errEl.innerText = errors[0];
+                    errEl.classList.remove('hidden');
+                }
+            }
+        } else {
+            throw new Error('Server error');
+        }
+    })
+    .catch(error => {
+        btn.innerHTML = 'Send Message';
+        btn.disabled = false;
+        alertBox.className = 'rounded-md p-4 mb-4 bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-100';
+        alertIcon.innerHTML = '<i class="fas fa-exclamation-circle text-red-400"></i>';
+        alertMsg.innerText = 'An unexpected error occurred. Please try again.';
+        alertBox.classList.remove('hidden');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Instructor Quizzes{% endblock %}
+{% block content %}
+<div class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-gray-800 shadow-sm hidden md:block">
+        <div class="p-5">
+            <h3 class="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider">Menu</h3>
+            <ul class="mt-4 space-y-2">
+                <li><a href="{{ url_for('instructor.dashboard') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-layer-group w-5"></i> Courses</a></li>
+                <li><a href="{{ url_for('instructor.quizzes') }}" class="flex items-center text-primary bg-indigo-50 dark:bg-gray-700 dark:text-indigo-400 px-3 py-2 rounded-md"><i class="fas fa-question-circle w-5"></i> Quizzes</a></li>
+                <li><a href="{{ url_for('instructor.students') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-users w-5"></i> Students</a></li>
+                <li><a href="{{ url_for('instructor.analytics') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-chart-bar w-5"></i> Analytics</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Manage Quizzes</h1>
+
+        <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
+            <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                {% for quiz in quizzes %}
+                <li>
+                    <div class="px-4 py-4 sm:px-6 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-primary font-bold">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-medium text-gray-900 dark:text-white">{{ quiz.title }}</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    Course: {{ quiz.module.course.title }} | Module: {{ quiz.module.title }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4 items-center">
+                            <span class="text-sm text-gray-500 font-medium">{{ quiz.questions|length }} Questions</span>
+                            <a href="{{ url_for('quiz.build_quiz', module_id=quiz.module.id) }}" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary hover:bg-indigo-700 focus:outline-none transition-colors">
+                                Edit Quiz
+                            </a>
+                        </div>
+                    </div>
+                </li>
+                {% else %}
+                <li class="px-4 py-8 text-center text-gray-500">
+                    <i class="fas fa-question-circle fa-3x text-gray-300 dark:text-gray-600 mb-4"></i>
+                    <p class="text-lg font-medium">No quizzes created yet.</p>
+                    <p class="text-sm mt-1">Go to a course module to add a quiz.</p>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </main>
+</div>
+{% endblock %}

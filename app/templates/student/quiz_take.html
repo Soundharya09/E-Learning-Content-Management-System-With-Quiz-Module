@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Quiz - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{{ url_for('student.module_viewer', module_id=module.id) }}" class="text-gray-500 hover:text-primary transition-colors font-medium">
+            &larr; Back to Module
+        </a>
+        {% if quiz.time_limit %}
+        <div class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-bold flex items-center shadow-sm">
+            <i class="fas fa-stopwatch mr-2"></i> Time Limit: {{ quiz.time_limit }} mins
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700 bg-indigo-50 dark:bg-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ quiz.title }}</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-300 mt-1">Answer all questions to the best of your ability. Total marks: {{ quiz.total_marks }}</p>
+        </div>
+
+        <form action="{{ url_for('quiz.take_quiz', module_id=module.id) }}" method="POST" class="p-6 space-y-8">
+            {% for q in quiz.questions %}
+            <div class="question-block">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4"><span class="text-primary mr-2">{{ loop.index }}.</span>{{ q.question_text }}</h3>
+                <div class="space-y-3 ml-6">
+                    <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md hover:bg-indigo-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="q_{{ q.id }}" value="A" class="h-4 w-4 text-primary focus:ring-primary border-gray-300" required>
+                        <span class="ml-3 text-gray-700 dark:text-gray-300">{{ q.option_a }}</span>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md hover:bg-indigo-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="q_{{ q.id }}" value="B" class="h-4 w-4 text-primary focus:ring-primary border-gray-300" required>
+                        <span class="ml-3 text-gray-700 dark:text-gray-300">{{ q.option_b }}</span>
+                    </label>
+                    {% if q.option_c and q.option_c != 'N/A' %}
+                    <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md hover:bg-indigo-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="q_{{ q.id }}" value="C" class="h-4 w-4 text-primary focus:ring-primary border-gray-300" required>
+                        <span class="ml-3 text-gray-700 dark:text-gray-300">{{ q.option_c }}</span>
+                    </label>
+                    {% endif %}
+                    {% if q.option_d and q.option_d != 'N/A' %}
+                    <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md hover:bg-indigo-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                        <input type="radio" name="q_{{ q.id }}" value="D" class="h-4 w-4 text-primary focus:ring-primary border-gray-300" required>
+                        <span class="ml-3 text-gray-700 dark:text-gray-300">{{ q.option_d }}</span>
+                    </label>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-6 text-right">
+                <button type="submit" class="bg-primary hover:bg-indigo-700 text-white px-8 py-3 rounded-md text-lg font-bold shadow-lg transform hover:-translate-y-1 transition-all">
+                    Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

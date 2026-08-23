@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Instructor Dashboard{% endblock %}
+{% block content %}
+<div class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-gray-800 shadow-sm hidden md:block">
+        <div class="p-5">
+            <h3 class="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider">Menu</h3>
+            <ul class="mt-4 space-y-2">
+                <li><a href="{{ url_for('instructor.dashboard') }}" class="flex items-center text-primary bg-indigo-50 dark:bg-gray-700 dark:text-indigo-400 px-3 py-2 rounded-md"><i class="fas fa-layer-group w-5"></i> Courses</a></li>
+                <li><a href="{{ url_for('instructor.quizzes') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-question-circle w-5"></i> Quizzes</a></li>
+                <li><a href="{{ url_for('instructor.students') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-users w-5"></i> Students</a></li>
+                <li><a href="{{ url_for('instructor.analytics') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-chart-bar w-5"></i> Analytics</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+            <a href="{{ url_for('instructor.create_course') }}" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"><i class="fas fa-plus mr-2"></i>New Course</a>
+        </div>
+
+        <!-- Stat Widgets -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-100 dark:border-gray-700 transform hover:-translate-y-1 transition-transform duration-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-indigo-100 dark:bg-gray-700 text-primary dark:text-indigo-400"><i class="fas fa-book-open fa-2x"></i></div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Total Courses</p>
+                        <p class="text-2xl text-gray-900 dark:text-white font-bold">{{ courses|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-100 dark:border-gray-700 transform hover:-translate-y-1 transition-transform duration-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 dark:bg-gray-700 text-green-600 dark:text-green-400"><i class="fas fa-users fa-2x"></i></div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Total Students</p>
+                        <p class="text-2xl text-gray-900 dark:text-white font-bold">{{ total_students }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-100 dark:border-gray-700 transform hover:-translate-y-1 transition-transform duration-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100 dark:bg-gray-700 text-yellow-600 dark:text-yellow-400"><i class="fas fa-star fa-2x"></i></div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Avg Rating</p>
+                        <p class="text-2xl text-gray-900 dark:text-white font-bold">4.8</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course List -->
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Your Courses</h2>
+        <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
+            <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                {% for course in courses %}
+                <li>
+                    <a href="{{ url_for('instructor.course_detail', course_id=course.id) }}" class="block hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <div class="px-4 py-4 sm:px-6 flex items-center justify-between">
+                            <div class="flex items-center">
+                                {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail }}" class="h-12 w-16 object-contain bg-gray-100 dark:bg-gray-700 rounded mr-4" alt="Thumbnail">
+                                {% else %}
+                                <div class="h-12 w-16 bg-indigo-100 text-indigo-500 flex items-center justify-center rounded mr-4"><i class="fas fa-image"></i></div>
+                                {% endif %}
+                                <div>
+                                    <p class="text-sm font-medium text-primary truncate">{{ course.title }}</p>
+                                    <div class="mt-1 sm:flex sm:items-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ course.category or 'Uncategorized' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                {% if course.is_published %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Published</span>
+                                {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Draft</span>
+                                {% endif %}
+                                <i class="fas fa-chevron-right ml-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+                {% else %}
+                <li class="px-4 py-8 text-center text-gray-500">You haven't created any courses yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </main>
+</div>
+{% endblock %}

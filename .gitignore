@@ -1,0 +1,10 @@
+.venv/
+.pip-cache/
+.npm-cache/
+.pycache/
+.tmp/
+mysql-data/
+logs/
+.env
+__pycache__/
+*.pyc

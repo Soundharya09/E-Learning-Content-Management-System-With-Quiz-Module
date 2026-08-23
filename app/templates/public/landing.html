@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}EduLMS - Learning Made Easy{% endblock %}
+
+{% block content %}
+<style>
+    /* Hide scrollbar for landing page */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+    }
+    html, body {
+        -ms-overflow-style: none !important;
+        scrollbar-width: none !important;
+    }
+</style>
+
+<div class="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-white dark:bg-gray-900">
+    
+    <!-- Background Decorators (Glows/Orbs) -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-40 -right-40 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[100px] opacity-70"></div>
+        <div class="absolute top-40 -left-40 w-[500px] h-[500px] bg-secondary/20 rounded-full blur-[100px] opacity-70"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-12 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+            
+            <!-- Text Content -->
+            <div class="text-center lg:text-left">
+                <!-- Badge -->
+                <div class="inline-flex items-center space-x-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-full px-4 py-2 mb-6 border border-indigo-100 dark:border-indigo-500/20 shadow-sm transition-transform hover:scale-105 cursor-default">
+                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm">✨ Launching EduLMS v2.0</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-6xl lg:text-7xl tracking-tight font-extrabold text-gray-900 dark:text-white leading-tight mb-6">
+                    <span class="block">Enrich your mind</span>
+                    <span class="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary pb-2">
+                        anywhere, anytime
+                    </span>
+                </h1>
+                
+                <p class="mt-3 text-lg md:text-xl text-gray-500 dark:text-gray-300 max-w-2xl mx-auto lg:mx-0 mb-10 leading-relaxed">
+                    Join our platform to access premium courses or become an instructor to share your knowledge with the world. Auto-graded quizzes included for an interactive experience.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="{{ url_for('auth.register') }}" class="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-300 bg-gradient-to-r from-primary to-indigo-600 rounded-xl hover:from-primary hover:to-primary shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-1 overflow-hidden">
+                        <span class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-black"></span>
+                        <span class="relative">Get Started Free</span>
+                        <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform relative"></i>
+                    </a>
+                    
+                    <a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center px-8 py-4 font-bold text-gray-700 dark:text-gray-200 transition-all duration-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 hover:-translate-y-1 shadow-sm">
+                        <i class="fas fa-sign-in-alt mr-2 text-gray-400 dark:text-gray-500"></i>
+                        Login to Account
+                    </a>
+                </div>
+                
+                <!-- Trust indicators -->
+                <div class="mt-12 pt-8 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 text-sm text-gray-500 dark:text-gray-400">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-secondary mr-2"></i> No credit card required
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-secondary mr-2"></i> Expert instructors
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image / Hero Visual -->
+            <div class="relative mx-auto w-full max-w-lg lg:max-w-none mt-10 lg:mt-0">
+                <!-- Decorative background behind image -->
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary to-secondary rounded-3xl blur opacity-30 dark:opacity-40 animate-pulse"></div>
+                
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/20 dark:border-gray-700/50 bg-white dark:bg-gray-800 aspect-[4/3] group">
+                    <img class="object-cover w-full h-full transform transition-transform duration-700 group-hover:scale-105" src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Students learning">
+                    
+                    <!-- Glassmorphism Floating Card -->
+                    <div class="absolute bottom-6 left-6 right-6 sm:right-auto sm:w-72 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md rounded-2xl p-4 border border-white/50 dark:border-gray-700/50 shadow-xl transform transition-transform hover:-translate-y-2">
+                        <div class="flex items-center gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-teal-400 flex items-center justify-center text-white shadow-inner">
+                                <i class="fas fa-award text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900 dark:text-white">Premium Courses</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">Unlock your true potential today.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

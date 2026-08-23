@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="bg-indigo-700 dark:bg-gray-800 pb-32">
+    <div class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        <a href="{{ url_for('student.dashboard') }}" class="text-indigo-200 hover:text-white text-sm font-medium mb-4 inline-block">&larr; Back to Dashboard</a>
+        <h1 class="text-3xl font-bold text-white">{{ course.title }}</h1>
+        <p class="mt-2 text-indigo-100 max-w-3xl">{{ course.description }}</p>
+    </div>
+</div>
+
+<div class="-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow">
+        <div class="px-4 py-5 sm:p-6">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Course Content</h2>
+            
+            <div class="space-y-4">
+                {% for module in modules %}
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between hover:border-primary transition-colors">
+                    <div class="flex items-center">
+                        {% if module.id in completed_module_ids %}
+                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        {% else %}
+                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-50 dark:bg-gray-800 flex items-center justify-center text-primary">
+                            {{ loop.index }}
+                        </div>
+                        {% endif %}
+                        <div class="ml-4">
+                            <a href="{{ url_for('student.module_viewer', module_id=module.id) }}" class="text-lg font-medium text-gray-900 dark:text-white hover:text-primary">
+                                {{ module.title }}
+                            </a>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-{{ 'video' if module.content_type == 'video' else 'file-pdf' if module.content_type == 'pdf' else 'file-alt' }} mr-1"></i>
+                                {{ module.content_type|capitalize }}
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('student.module_viewer', module_id=module.id) }}" class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-indigo-700 focus:outline-none transition-colors">
+                            {{ 'Review' if module.id in completed_module_ids else 'Start' }}
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-4">No content has been added to this course yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

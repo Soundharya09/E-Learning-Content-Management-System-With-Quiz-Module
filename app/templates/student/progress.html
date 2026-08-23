@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}My Progress{% endblock %}
+
+{% block content %}
+<div class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-gray-800 shadow-sm hidden md:block">
+        <div class="p-5">
+            <h3 class="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider">Menu</h3>
+            <ul class="mt-4 space-y-2">
+                <li><a href="{{ url_for('student.dashboard') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-book w-5"></i> My Courses</a></li>
+                <li><a href="{{ url_for('student.browse_courses') }}" class="flex items-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary px-3 py-2 rounded-md transition-colors"><i class="fas fa-search w-5"></i> Browse Courses</a></li>
+                <li><a href="{{ url_for('student.progress') }}" class="flex items-center text-primary bg-indigo-50 dark:bg-gray-700 dark:text-indigo-400 px-3 py-2 rounded-md"><i class="fas fa-chart-line w-5"></i> Progress</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">My Progress</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Course Completion Chart -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Course Completion</h3>
+                <canvas id="courseChart" height="250"></canvas>
+            </div>
+
+            <!-- Quiz Scores Chart -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quiz Scores</h3>
+                <canvas id="quizChart" height="250"></canvas>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Data from server
+    const courseData = {{ course_data|tojson }};
+    const quizData = {{ quiz_data|tojson }};
+    
+    // Check if dark mode is active to adjust text colors
+    const isDark = document.documentElement.classList.contains('dark');
+    const textColor = isDark ? '#e5e7eb' : '#374151';
+    
+    Chart.defaults.color = textColor;
+
+    // Course Chart
+    if (courseData.length > 0) {
+        new Chart(document.getElementById('courseChart'), {
+            type: 'bar',
+            data: {
+                labels: courseData.map(d => d.title),
+                datasets: [{
+                    label: 'Completion %',
+                    data: courseData.map(d => d.percentage),
+                    backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                    borderColor: 'rgba(79, 70, 229, 1)',
+                    borderWidth: 1,
+                    maxBarThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+    } else {
+        document.getElementById('courseChart').parentElement.innerHTML += '<p class="text-gray-500 text-center mt-4">No course data available.</p>';
+    }
+
+    // Quiz Chart
+    if (quizData.length > 0) {
+        new Chart(document.getElementById('quizChart'), {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Scores vs Total',
+                    data: quizData.map(d => ({x: d.total, y: d.score})),
+                    backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Total Possible Marks' },
+                        beginAtZero: true
+                    },
+                    y: {
+                        title: { display: true, text: 'Marks Obtained' },
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const dataIndex = context.dataIndex;
+                                return `${quizData[dataIndex].title}: ${context.raw.y}/${context.raw.x}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('quizChart').parentElement.innerHTML += '<p class="text-gray-500 text-center mt-4">No quiz attempts yet.</p>';
+    }
+</script>
+{% endblock %}
