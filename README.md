@@ -126,7 +126,7 @@ The application is built on a highly scalable three-tier client-server-database 
 ## 👤 Author
 ### Soundharya Sundaram Iyer
 
-## 📌 Feel free to connect with me on LinkedIn and explore more projects on GitHub.
+### 📌 Feel free to connect with me on LinkedIn and explore more projects on GitHub.
 ### GitHub: https://github.com/Soundharya09
 ### LinkedIn: https://www.linkedin.com/in/soundharyaiyer09
 
